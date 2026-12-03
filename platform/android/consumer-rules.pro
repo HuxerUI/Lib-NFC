@@ -1,0 +1,4 @@
+-keep class org.huxerui.lib.nfc.NfcModule$AppFactory { *; }
+-keep class org.huxerui.lib.nfc.NfcModule$WindowFactory { *; }
+-keep class org.huxerui.lib.nfc.EmulationModule$AppFactory { *; }
+-keep class org.huxerui.lib.nfc.EmulationModule$WindowFactory { *; }

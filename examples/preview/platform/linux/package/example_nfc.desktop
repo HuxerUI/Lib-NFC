@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=NFC Preview
+Exec=example_nfc
+Icon=example_nfc
+Categories=Utility;
+Terminal=false
