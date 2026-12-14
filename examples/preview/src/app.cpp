@@ -21,7 +21,7 @@ std::string Describe(const NdefMessage& message) {
     auto uri = DecodeUriRecord(record);
     if (uri.Succeeded()) return uri.Value();
     auto text = DecodeTextRecord(record);
-    if (text.Succeeded()) return text.Value().text;
+    if (text.Succeeded()) return text->text;
   }
   return std::to_string(message.size()) + " NDEF record(s)";
 }
@@ -38,7 +38,7 @@ Task<void> ReadOrWriteTag(ReaderSession session, bool write, State<std::string> 
     status = Describe(mapping.Error());
     co_return;
   }
-  if (mapping.Value().format != NdefFormat::Formatted) {
+  if (mapping->format != NdefFormat::Formatted) {
     status = std::string("The tag has no recognized NDEF mapping.");
     co_return;
   }
@@ -62,8 +62,8 @@ Task<void> ReadOrWriteTag(ReaderSession session, bool write, State<std::string> 
     co_return;
   }
   std::string content = read.Value() ? Describe(*read.Value()) : "No NDEF message";
-  if (mapping.Value().capacity_bytes) content += " · " + std::to_string(*mapping.Value().capacity_bytes) + " byte capacity";
-  if (mapping.Value().writable) content += *mapping.Value().writable ? " · writable" : " · read-only";
+  if (mapping->capacity_bytes) content += " · " + std::to_string(*mapping->capacity_bytes) + " byte capacity";
+  if (mapping->writable) content += *mapping->writable ? " · writable" : " · read-only";
   status = std::move(content);
 }
 
@@ -119,7 +119,7 @@ View App() {
         (void)tasks.Launch([status]() -> Task<void> {
           auto result = co_await EnumerateReadersAsync();
           if (!result.Succeeded()) status = Describe(result.Error());
-          else if (result.Value().empty()) status = std::string("No NFC reader found.");
+          else if (result->empty()) status = std::string("No NFC reader found.");
           else {
             std::string names;
             for (const auto& reader : result.Value()) {

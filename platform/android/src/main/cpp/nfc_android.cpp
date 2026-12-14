@@ -72,7 +72,7 @@ Task<NfcResult<std::string>> Status(PlatformChannel channel) {
     return Invoke(channel, "info", {}, [channel, completion](NfcResult<PlatformPayload> result) {
       channel.Close();
       completion.Complete(result.Succeeded()
-          ? NfcResult<std::string>::Success(std::string(result.Value().AsString()))
+          ? NfcResult<std::string>::Success(std::string(result->AsString()))
           : NfcResult<std::string>::Failure(result.Error()));
     });
   });
@@ -159,7 +159,7 @@ public:
           if (!result.Succeeded()) return complete(NfcResult<Response>::Failure(result.Error()));
           try {
             if (kind == RequestKind::Status) {
-              const auto& fields = result.Value().AsObject();
+              const auto& fields = result->AsObject();
               NdefStatus status;
               status.format = static_cast<NdefFormat>(fields.at("format").AsInteger());
               if (auto writable = fields.find("writable"); writable != fields.end()) status.writable = writable->second.AsBoolean();
@@ -167,7 +167,7 @@ public:
                 status.capacity_bytes = static_cast<std::size_t>(capacity->second.AsInteger());
               }
               complete(NfcResult<Response>::Success(status));
-            } else if (result.Value().IsNull()) {
+            } else if (result->IsNull()) {
               complete(NfcResult<Response>::Success(std::monostate{}));
             } else {
               complete(NfcResult<Response>::Success(CopyBytes(result.Value())));

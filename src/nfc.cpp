@@ -223,7 +223,7 @@ Task<NfcResult<std::optional<NdefMessage>>> Read(std::shared_ptr<TagLease> tag) 
   using ReadResult = NfcResult<std::optional<NdefMessage>>;
   auto bytes = ReadResponse<Bytes>(co_await Execute(std::move(tag), {RequestKind::ReadNdef, {}}, Feature::NdefRead));
   if (!bytes.Succeeded()) co_return ReadResult::Failure(bytes.Error());
-  if (bytes.Value().empty()) co_return ReadResult::Success(std::nullopt);
+  if (bytes->empty()) co_return ReadResult::Success(std::nullopt);
   auto message = DecodeNdef(bytes.Value());
   if (!message.Succeeded()) co_return ReadResult::Failure(message.Error());
   co_return ReadResult::Success(std::move(message).Value());

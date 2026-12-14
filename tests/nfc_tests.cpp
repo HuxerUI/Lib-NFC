@@ -26,16 +26,16 @@ void Codec() {
   auto text = MakeTextRecord("NFC 标签", "zh-CN");
   auto uri = MakeUriRecord("https://www.example.com/setup");
   Check(text.Succeeded() && uri.Succeeded(), "Construction of standard records failed.");
-  Check(uri.Value().payload.front() == std::byte{2}, "URI compression selected the wrong prefix.");
+  Check(uri->payload.front() == std::byte{2}, "URI compression selected the wrong prefix.");
   NdefMessage source{std::move(text).Value(), std::move(uri).Value(),
                      {NdefTnf::Unknown, {}, Binary({1, 2}), Bytes(256, std::byte{0x55})}};
   auto encoded = nfc_detail::EncodeNdef(source);
   auto size = EncodedNdefSize(source);
-  Check(encoded.Succeeded() && size.Succeeded() && encoded.Value().size() == size.Value(),
+  Check(encoded.Succeeded() && size.Succeeded() && encoded->size() == size.Value(),
         "The size and encoder must agree.");
   auto decoded = nfc_detail::DecodeNdef(encoded.Value());
-  Check(decoded.Succeeded() && decoded.Value().size() == 3, "Message did not round-trip.");
-  Check(DecodeTextRecord(decoded.Value()[0]).Value().text == "NFC 标签", "Text did not round-trip.");
+  Check(decoded.Succeeded() && decoded->size() == 3, "Message did not round-trip.");
+  Check(DecodeTextRecord(decoded.Value()[0])->text == "NFC 标签", "Text did not round-trip.");
   Check(DecodeUriRecord(decoded.Value()[1]).Value() == "https://www.example.com/setup", "URI did not round-trip.");
   Check(decoded.Value()[2].id == source[2].id && decoded.Value()[2].payload == source[2].payload,
         "The long record ID and payload must be retained.");
@@ -47,14 +47,14 @@ void Codec() {
         "A truncated long record was accepted.");
   Check(!nfc_detail::DecodeNdef(Binary({0xD8, 0, 0, 0})).Succeeded(), "An Empty record with the ID flag was accepted.");
   NdefRecord utf16{NdefTnf::WellKnown, Binary({'T'}), {}, Binary({0x82, 'e', 'n', 0xFF, 0xFE, 0x3D, 0xD8, 0x00, 0xDE})};
-  Check(DecodeTextRecord(utf16).Value().text == "😀", "UTF-16LE surrogate pair did not decode.");
+  Check(DecodeTextRecord(utf16)->text == "😀", "UTF-16LE surrogate pair did not decode.");
   Check(!MakeTextRecord("\xC0\x80", "en").Succeeded(), "Invalid UTF-8 was accepted.");
   Check(nfc_detail::IsCommandApdu(Binary({0, 0xA4, 4, 0, 2, 1, 2, 0})), "A short Case 4 APDU was rejected.");
   Check(nfc_detail::IsCommandApdu(Binary({0, 0xA4, 4, 0, 0, 0, 1, 2, 0, 0})), "An extended Case 4 APDU was rejected.");
   Check(!nfc_detail::IsCommandApdu(Binary({0, 0xA4, 4, 0, 0, 1})), "A truncated APDU was accepted.");
   const auto response = nfc_detail::DecodeApdu(Binary({0x11, 0x6A, 0x82}));
-  Check(response.Succeeded() && response.Value().sw1 == 0x6A && response.Value().sw2 == 0x82 &&
-        response.Value().data == Binary({0x11}), "Tag response status words must be preserved.");
+  Check(response.Succeeded() && response->sw1 == 0x6A && response->sw2 == 0x82 &&
+        response->data == Binary({0x11}), "Tag response status words must be preserved.");
 }
 
 class TestHost final : public Runtime, public UiWindow {

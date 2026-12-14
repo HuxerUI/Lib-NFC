@@ -180,8 +180,8 @@ NfcResult<val> ConvertWrite(const NdefMessage& message, unsigned depth = 0) {
       auto text = DecodeTextRecord(record);
       if (!text.Succeeded()) return NfcResult<val>::Failure(text.Error());
       platform.set("recordType", std::string("text"));
-      platform.set("lang", text.Value().language);
-      platform.set("data", text.Value().text);
+      platform.set("lang", text->language);
+      platform.set("data", text->text);
     } else if (record.tnf == NdefTnf::WellKnown && type == "U") {
       auto uri = DecodeUriRecord(record);
       if (!uri.Succeeded()) return NfcResult<val>::Failure(uri.Error());

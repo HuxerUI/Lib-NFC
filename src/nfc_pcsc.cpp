@@ -310,7 +310,7 @@ NfcResult<Response> RunNdef(const Card& card, const Request& request, std::stop_
   if (!writing) {
     auto size = SendForData(card, Command({0, 0xB0, 0, 0, 2}));
     if (!size.Succeeded()) return NfcResult<Response>::Failure(size.Error());
-    if (size.Value().size() != 2 || Word(size.Value(), 0) > map.capacity) {
+    if (size->size() != 2 || Word(size.Value(), 0) > map.capacity) {
       return Failure<Response>(ErrorCode::InvalidNdef, "Invalid Type 4 NDEF length.");
     }
     const auto length = Word(size.Value(), 0);
@@ -321,8 +321,8 @@ NfcResult<Response> RunNdef(const Card& card, const Request& request, std::stop_
       auto count = std::min(length - static_cast<unsigned>(message.size()), map.max_read);
       auto portion = SendForData(card, Command({0, 0xB0, offset >> 8, offset, count}));
       if (!portion.Succeeded()) return NfcResult<Response>::Failure(portion.Error());
-      if (portion.Value().size() != count) return Failure<Response>(ErrorCode::IoError, "Short Type 4 NDEF read.");
-      message.insert(message.end(), portion.Value().begin(), portion.Value().end());
+      if (portion->size() != count) return Failure<Response>(ErrorCode::IoError, "Short Type 4 NDEF read.");
+      message.insert(message.end(), portion->begin(), portion->end());
     }
     if (stop.stop_requested()) return Failure<Response>(ErrorCode::SessionClosed, "The tag read was canceled.");
     return NfcResult<Response>::Success(std::move(message));

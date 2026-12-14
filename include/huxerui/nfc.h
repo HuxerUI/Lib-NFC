@@ -472,7 +472,7 @@ enum class NdefTapWritePolicy {
 ///         auto read = nfc::ReadNdefOnTap();
 ///         (void)tasks.Launch([read = std::move(read), status]() mutable -> Task<void> {
 ///           const auto result = co_await std::move(read);
-///           status = result.Succeeded() ? std::to_string(result.Value().size()) + " NDEF record(s)"
+///           status = result.Succeeded() ? std::to_string(result->size()) + " NDEF record(s)"
 ///                                       : result.Error().message;
 ///         });
 ///       }),
